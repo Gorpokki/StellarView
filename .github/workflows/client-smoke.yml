@@ -1,6 +1,5 @@
 name: client-smoke
 
-# Linux only: builds the mod jar and starts a headless client with it.
 on:
   pull_request:
     branches: [main]
@@ -19,7 +18,6 @@ jobs:
     name: Build the jar and start the client with it
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # The HeadlessMC 2.10.0 image (https://hub.docker.com/r/3arthqu4ke/headlessmc) holds the launcher in /headlessmc.
     container:
       image: 3arthqu4ke/headlessmc:2.10.0@sha256:4886bc1bc2247dab7161eb6da8cbd74b7144a4cfd207fab574f1a561f674a09b
     defaults:
@@ -79,7 +77,6 @@ jobs:
             'hmc.exit.on.failed.command=true' \
             'hmc.jvmargs=-Xmx3G -Dmixin.debug.verify=true -Dmixin.debug.export=true -DMcRuntimeGameTest=false' \
             > HeadlessMC/config.properties
-      # The jar is in the mods folder before the client starts, so a crash on mod load or on the first sky frame fails here.
       - name: Start the client, open a single-player world, then quit
         timeout-minutes: 20
         run: |
@@ -101,7 +98,6 @@ jobs:
           # The mod's constructor registers a client config, so the file exists only when the jar was discovered and loaded.
           test -f client/config/stellarview-client.toml || { echo 'The mod config was never written, so the jar was not loaded.'; exit 1; }
           grep -F 'Successfully finished.' client.log
-      # Runs even when an earlier step failed or timed out, so no game or X server outlives the job.
       # The [x] brackets keep pkill from matching this step's own command line.
       - name: Kill leftover game processes
         if: ${{ always() }}
